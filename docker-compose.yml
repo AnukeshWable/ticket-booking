@@ -76,6 +76,11 @@ services:
       redis: { condition: service_healthy }
       kafka: { condition: service_healthy }
       mailpit: { condition: service_started }
+    # Secrets (JWT_SECRET, ADMIN_*, RAZORPAY_*) come only from .env if you create one.
+    # Listing them below as ${VAR:-} would pass empty strings, which override Spring's defaults.
+    env_file:
+      - path: .env
+        required: false
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-ticketbooking}
       DB_USER: ${DB_USER:-ticketbooking}
@@ -83,13 +88,6 @@ services:
       REDIS_HOST: redis
       KAFKA_BOOTSTRAP_SERVERS: kafka:19092
       MAIL_HOST: mailpit
-      JWT_SECRET: ${JWT_SECRET:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-fake}
-      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
-      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
-      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
       ALLOWED_ORIGINS: http://localhost:${FRONTEND_PORT:-8081}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
